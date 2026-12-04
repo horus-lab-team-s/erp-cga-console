@@ -245,8 +245,10 @@ export default async function FicheCreationPage({ params }: { params: Promise<{ 
             {!clos && mene && <Identifiants reference={dossier.reference} />}
             {/* 4 décembre 2026 (retours de recette) : le NIU et le RCCM se lisent sur le site de la
                 DGI ; la capture de cette page, scannée ou photographiée, est jointe au dossier comme
-                preuve de ce qui a été recopié. Elle rejoint les pièces, avec aperçu et téléchargement. */}
-            {!clos && mene && (
+                preuve de ce qui a été recopié. Elle rejoint les pièces, avec aperçu et téléchargement.
+                Le bloc n'apparaît qu'une fois le RCCM ou le NIU saisi : avant, il n'y a rien à prouver,
+                et il se confondait avec les pièces de constitution (rejeu du 4 décembre 2026). */}
+            {!clos && mene && (im.rccm || im.niu) && (
               <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                 <p style={{ ...texte, fontWeight: 600 }}>Justificatif de la DGI</p>
                 <p style={{ ...texte, color: "var(--ink-500)", fontSize: 12 }}>
