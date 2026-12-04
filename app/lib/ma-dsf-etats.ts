@@ -28,6 +28,11 @@ export type MaDsfDeLExercice = {
   document: boolean;
   a_fournir: number;
   pieces: MaPieceDsf[];
+  /** 4 décembre 2026 : date limite de dépôt (DGE 15 mars, CIME 15 avril, CFLP 15 mai) ; null si inconnue. */
+  echeance?: string | null;
+  /** 4 décembre 2026 : l'IGS sous le seuil n'a pas de DSF à déposer ; alors aucune pièce n'est demandée. */
+  dispensee?: boolean;
+  motif_dispense?: string | null;
 };
 
 export type MaDsf = { exercices: MaDsfDeLExercice[] };

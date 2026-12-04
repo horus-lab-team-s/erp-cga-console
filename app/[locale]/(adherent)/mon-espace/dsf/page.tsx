@@ -104,16 +104,24 @@ function Exercice({
       <summary className="adherent__titre">
         Exercice {e.exercice}{" "}
         <small>
-          · {LIBELLES_DE_MA_DSF[e.etat].toLowerCase()}
-          {e.etat !== "DEPOSEE" && e.a_fournir > 0 ? ` · ${e.a_fournir} à fournir` : ""}
+          {/* 4 décembre 2026 : « déposée à la DGI » gardait « dgi » en minuscules. */}
+          · {e.dispensee ? "aucune DSF à déposer" : LIBELLES_DE_MA_DSF[e.etat].charAt(0).toLowerCase() + LIBELLES_DE_MA_DSF[e.etat].slice(1)}
+          {!e.dispensee && e.etat !== "DEPOSEE" && e.a_fournir > 0 ? ` · ${e.a_fournir} à fournir` : ""}
         </small>
       </summary>
       <p className="adherent__texte">
         <small>Exercice clos le {dateCourte(e.cloture)}.</small>
       </p>
-      <p className="adherent__texte">
-        {EXPLICATIONS_DE_MA_DSF[e.etat]}
-      </p>
+      {/* 4 décembre 2026 (revue de la DSF) : la dispense de l'IGS et la date limite, que le
+          serveur donnait sans que l'écran les montre. */}
+      {e.dispensee ? (
+        <p className="adherent__texte">{e.motif_dispense ?? "Aucune DSF n'est à déposer pour cet exercice."}</p>
+      ) : (
+        <p className="adherent__texte">
+          {EXPLICATIONS_DE_MA_DSF[e.etat]}
+          {e.etat !== "DEPOSEE" && e.echeance && <> À déposer au plus tard le {dateCourte(e.echeance)}.</>}
+        </p>
+      )}
       {e.etat === "DEPOSEE" && (
         <p className="adherent__texte">
           {e.numero_accuse && <>Accusé de la DGI n° {e.numero_accuse}</>}
@@ -132,7 +140,7 @@ function Exercice({
           )}
         </p>
       )}
-      {e.etat !== "DEPOSEE" && (
+      {!e.dispensee && e.etat !== "DEPOSEE" && (
         <p className="adherent__texte">
           {e.a_fournir === 0
             ? "Le cabinet a toutes les pièces qu'il lui faut."
