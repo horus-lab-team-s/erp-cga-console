@@ -99,7 +99,7 @@ function Inscription({ etat, finDAnnee }: { etat: EtatDeLInscription; finDAnnee:
                 Choisir
               </option>
               <option value="CIME">CIME</option>
-              <option value="CDI">CDI</option>
+              <option value="CDI">CFLP</option>
               <option value="DGE">DGE</option>
             </select>
           </label>

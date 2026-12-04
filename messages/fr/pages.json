@@ -147,7 +147,7 @@
     ],
     "formules": [
       {
-        "nom": "Impôt libératoire",
+        "nom": "Impôt général synthétique (IGS)",
         "cible": "Chiffre d'affaires jusqu'à 50 millions FCFA",
         "prix": "12 500",
         "unite": "FCFA par mois",
@@ -373,7 +373,7 @@
       },
       {
         "ville": "Yaoundé",
-        "adresse": "Elig-Essono",
+        "adresse": "Poste centrale, montée Zoé",
         "detail": "Adresse précise à confirmer par le cabinet",
         "photo": "/images/agences/yaounde.jpg"
       },
@@ -479,7 +479,7 @@
       },
       {
         "titre": "Selon votre formule",
-        "detail": "Impôt libératoire, réel simplifié ou régime du réel : votre suivi s'ajuste à votre régime."
+        "detail": "Impôt général synthétique (IGS), réel simplifié ou régime du réel : votre suivi s'ajuste à votre régime."
       }
     ],
     "demonstration": "Démonstration",
@@ -585,7 +585,7 @@
       "deroulement": [
         {
           "titre": "Vous choisissez la ville",
-          "detail": "Douala (Akwa ou Bercy), Yaoundé (Elig-Essono) ou Bafoussam (quartier Haoussa). L'adresse est celle de nos bureaux, pas une boîte postale."
+          "detail": "Douala (Akwa ou Bercy), Yaoundé (Poste centrale, montée Zoé) ou Bafoussam (quartier Haoussa). L'adresse est celle de nos bureaux, pas une boîte postale."
         },
         {
           "titre": "Nous établissons le contrat",

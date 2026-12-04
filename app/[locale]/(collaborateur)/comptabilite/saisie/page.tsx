@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { APropos } from "@/app/components/aide/APropos";
 import { ActesEcriture } from "@/app/components/comptabilite/ActesEcriture";
 import { FormulaireEcriture } from "@/app/components/comptabilite/FormulaireEcriture";
 import { Montant } from "@/app/components/Montant";
@@ -138,6 +139,25 @@ export default async function SaisieComptable({
           titre="Nouvelle écriture"
           aide="Elle naît en brouillon : le comptable relit avant d'engager"
         >
+          <APropos question="À quoi sert la saisie ?">
+            <p style={{ margin: "0 0 6px" }}>
+              Saisir, c&rsquo;est traduire chaque pièce du client (facture d&rsquo;achat, facture de vente, relevé
+              bancaire, bulletin de paie) en une écriture comptable : une date, un journal, et des lignes au débit et
+              au crédit des comptes du plan SYSCOHADA. Une facture d&rsquo;achat de 30 000 FCFA, par exemple, se
+              saisit au débit d&rsquo;un compte de charge (classe 6) et de la TVA déductible, et au crédit du compte
+              du fournisseur (401).
+            </p>
+            <p style={{ margin: "0 0 6px" }}>
+              Ces écritures sont la matière de tout le reste : la balance, le grand livre, les déclarations de TVA,
+              le bilan et la DSF de fin d&rsquo;année sortent d&rsquo;elles. Une pièce non saisie est une charge ou
+              une vente qui manque à la déclaration.
+            </p>
+            <p style={{ margin: 0 }}>
+              C&rsquo;est pourquoi une écriture doit être équilibrée (total des débits égal au total des crédits) :
+              l&rsquo;écran refuse une écriture déséquilibrée. Elle naît en brouillon ; le comptable la relit, puis
+              l&rsquo;engage, et elle ne se modifie plus que par une écriture de correction.
+            </p>
+          </APropos>
           <div style={{ padding: "var(--espace-3)" }}>
             <FormulaireEcriture
               dossier={niu}

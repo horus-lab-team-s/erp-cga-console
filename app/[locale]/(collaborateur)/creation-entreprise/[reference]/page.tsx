@@ -243,6 +243,26 @@ export default async function FicheCreationPage({ params }: { params: Promise<{ 
               {im.niu_obtenu_le && ` (${dateCourte(im.niu_obtenu_le)})`} · Patente {im.patente ?? TIRET} · CNPS {im.cnps ?? TIRET}
             </p>
             {!clos && mene && <Identifiants reference={dossier.reference} />}
+            {/* 4 décembre 2026 (retours de recette) : le NIU et le RCCM se lisent sur le site de la
+                DGI ; la capture de cette page, scannée ou photographiée, est jointe au dossier comme
+                preuve de ce qui a été recopié. Elle rejoint les pièces, avec aperçu et téléchargement. */}
+            {!clos && mene && (
+              <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                <p style={{ ...texte, fontWeight: 600 }}>Justificatif de la DGI</p>
+                <p style={{ ...texte, color: "var(--ink-500)", fontSize: 12 }}>
+                  Scannez ou téléversez la capture de la page du site de la Direction générale des impôts qui affiche
+                  le NIU et le RCCM. Une nouvelle capture remplace la précédente.
+                </p>
+                <RecevoirPiece
+                  reference={dossier.reference}
+                  code="CAPTURE_DGI"
+                  libelle="Capture du site de la DGI (NIU et RCCM)"
+                  remplacer={dossier.pieces.some((p) => p.code === "CAPTURE_DGI" && Boolean(p.empreinte))}
+                  nommee
+                  sansCanal
+                />
+              </div>
+            )}
           </div>
         </Panneau>
 

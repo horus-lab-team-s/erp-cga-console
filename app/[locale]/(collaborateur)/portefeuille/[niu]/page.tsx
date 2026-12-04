@@ -35,7 +35,7 @@ import { DocumentsAEcheance } from "@/app/components/documents/DocumentsAEcheanc
 import { lireLeCatalogueDesDocuments, lireLesDocumentsAEcheance } from "@/app/lib/documents-a-echeance";
 import { LIBELLES_PERIODICITE } from "@/app/lib/honoraires-etats";
 import { LIBELLES_NIVEAU, lireDecisionsDuDossier, type DecisionLue } from "@/app/lib/pilotage";
-import { aujourdhui, lireLesAccesAdherents } from "@/app/lib/portefeuille";
+import { aujourdhui, lireLesAccesAdherents, libelleCentre } from "@/app/lib/portefeuille";
 import { exigerAcces } from "@/app/lib/session";
 import { Link } from "@/i18n/navigation";
 import { Paginer } from "@/app/components/Paginer";
@@ -208,7 +208,7 @@ export default async function FicheDuDossier({
           ) : (
             <dl style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: "8px 16px", margin: "0 16px 14px" }}>
               <Fait terme="Régime" valeur={statuts.valeur.regime === "REEL" ? "Réel" : "IGS"} />
-              <Fait terme="Centre" valeur={statuts.valeur.centre} />
+              <Fait terme="Centre" valeur={libelleCentre(statuts.valeur.centre)} />
               <Fait terme="TVA" valeur={statuts.valeur.assujettie_tva ? "Assujettie" : "Non assujettie"} />
               <Fait terme="Adhésion au centre" valeur={statuts.valeur.adherente ? "Adhérente" : "Non adhérente"} />
               {/* 11 novembre 2026 : l'attestation à remettre à l'adhérent (CGI art. 119). */}
@@ -504,7 +504,7 @@ function Fait({ terme, valeur }: { terme: string; valeur: string }) {
 function Historique({ fiche }: { fiche: FicheEntreprise }) {
   const lignes = [
     ...fiche.regimes.map((p) => ({ ...p, valeur: `Régime ${p.regime === "REEL" ? "réel" : "IGS"}` })),
-    ...fiche.rattachements.map((p) => ({ ...p, valeur: `Centre ${p.centre}` })),
+    ...fiche.rattachements.map((p) => ({ ...p, valeur: `Centre ${libelleCentre(p.centre)}` })),
     ...fiche.adhesions.map((p) => ({ ...p, valeur: `Adhésion${p.numero ? ` ${p.numero}` : ""}` })),
     ...fiche.mandats.map((p) => ({ ...p, valeur: `Mandat : ${p.obligations.join(", ")}`, precision: p.precision ?? `signé par ${p.signe_par} le ${dateCourte(p.signe_le)}` })),
   ].sort((a, b) => b.debut.localeCompare(a.debut));

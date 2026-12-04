@@ -373,7 +373,7 @@
       },
       {
         "ville": "Yaoundé",
-        "adresse": "Elig-Essono",
+        "adresse": "Poste centrale, montée Zoé",
         "detail": "Exact address to be confirmed by the firm",
         "photo": "/images/agences/yaounde.jpg"
       },
@@ -585,7 +585,7 @@
       "deroulement": [
         {
           "titre": "Vous choisissez la ville",
-          "detail": "Douala (Akwa ou Bercy), Yaoundé (Elig-Essono) ou Bafoussam (quartier Haoussa). L'adresse est celle de nos bureaux, pas une boîte postale."
+          "detail": "Douala (Akwa ou Bercy), Yaoundé (Poste centrale, montée Zoé) ou Bafoussam (quartier Haoussa). L'adresse est celle de nos bureaux, pas une boîte postale."
         },
         {
           "titre": "Nous établissons le contrat",

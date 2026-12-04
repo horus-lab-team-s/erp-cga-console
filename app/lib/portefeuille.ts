@@ -28,6 +28,17 @@ import type { EtatDeLInscription } from "./inscription-etats";
 export type RegimeFiscal = "REEL" | "IGS";
 export type CentreRattachement = "CIME" | "DGE" | "CDI";
 
+/**
+ * Le nom court d'un centre, tel qu'il s'affiche (4 décembre 2026, retours de recette) :
+ * le centre divisionnaire des impôts est remplacé par le CFLP (Centre de fiscalité locale
+ * et des particuliers). Le code reste `CDI`, enregistré aux dossiers et qui règle les dates
+ * limites ; seul l'affichage change. Une valeur déjà libellée passe telle quelle.
+ */
+export function libelleCentre(centre: string | null | undefined): string {
+  if (!centre) return "";
+  return centre === "CDI" ? "CFLP" : centre;
+}
+
 /** Une ligne de `GET /portefeuille/entreprises`, statuts déjà résolus. */
 export type Dossier = {
   niu: string;

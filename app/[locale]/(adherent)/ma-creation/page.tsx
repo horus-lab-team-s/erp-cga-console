@@ -184,6 +184,16 @@ function UneCreation({
                 </div>
               ))}
           </dl>
+          {/* 4 décembre 2026 (retours de recette) : la capture du site de la DGI que le cabinet a
+              jointe, à garder avec ses numéros, même si elle perd ses courriels. */}
+          {creation.pieces
+            .filter((p) => p.code === "CAPTURE_DGI" && p.document)
+            .map((p) => (
+              <p key={p.code} className="creation__progression">
+                Le justificatif de la DGI (capture du site affichant votre NIU et votre RCCM) :{" "}
+                <DocumentDeLaPiece champs={{ reference: creation.reference, code: p.code }} libelle={p.libelle} lire={lireMonDocument} />
+              </p>
+            ))}
         </div>
       )}
 

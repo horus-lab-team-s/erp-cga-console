@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { libelleCentre } from "@/app/lib/portefeuille";
 import { OngletsAdherent } from "@/app/components/adherent/OngletsAdherent";
 import { SignalerUnChangement } from "@/app/components/adherent/SignalerUnChangement";
 import { FicheDsf } from "@/app/components/FicheDsf";
@@ -134,7 +135,7 @@ function Fiche({ fiche, peutSignaler }: { fiche: MonEntreprise; peutSignaler: bo
           <dt className="adherent__fait-libelle">Adresse</dt>
           <dd className="adherent__fait-valeur">{fiche.siege ?? "non renseignée"}</dd>
           <dt className="adherent__fait-libelle">Impôts</dt>
-          <dd className="adherent__fait-valeur">{fiche.centre}</dd>
+          <dd className="adherent__fait-valeur">{libelleCentre(fiche.centre)}</dd>
           {fiche.dirigeants.map((d) => (
             <FaitDirigeant key={d.nom} nom={d.nom} qualite={d.qualite} />
           ))}

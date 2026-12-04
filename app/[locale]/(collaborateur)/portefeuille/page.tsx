@@ -16,7 +16,7 @@ import { RegleDeDepassement } from "@/app/components/portefeuille/GestesDeReglem
 import { PastilleDeSituation } from "@/app/components/portefeuille/PastilleDeSituation";
 import { lireLaRegleDeDepassement, lireLesSituations } from "@/app/lib/honoraires";
 import { dateCourte, montantFcfa, TIRET } from "@/app/lib/formats";
-import { aujourdhui, lireDossiers, lireInscriptionsEnAttente, type Dossier } from "@/app/lib/portefeuille";
+import { aujourdhui, lireDossiers, lireInscriptionsEnAttente, type Dossier, libelleCentre } from "@/app/lib/portefeuille";
 import { lireAnomaliesDuPortefeuille, type AnomalieIdentifiant } from "@/app/lib/fiche-dossier";
 import { ErreurApi } from "@/app/lib/api";
 import { Link } from "@/i18n/navigation";
@@ -324,7 +324,7 @@ function Ligne({
           accent={dossier.regime === "REEL"}
         />
       </Cellule>
-      <Cellule couleur="var(--ink-500)">{dossier.centre}</Cellule>
+      <Cellule couleur="var(--ink-500)">{libelleCentre(dossier.centre)}</Cellule>
       <Cellule couleur={dossier.assujettie_tva ? "var(--ink-900)" : "var(--ink-500)"}>
         {dossier.assujettie_tva ? "Assujettie" : "Non"}
       </Cellule>

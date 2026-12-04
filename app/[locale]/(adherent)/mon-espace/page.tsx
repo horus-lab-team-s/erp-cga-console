@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { libelleCentre } from "@/app/lib/portefeuille";
 import { getLocale } from "next-intl/server";
 import { ListeDesNotifications } from "@/app/components/coquille/ListeDesNotifications";
 import { lireMesNotifications } from "@/app/lib/notifications";
@@ -277,9 +278,9 @@ function FicheDossier({ dossier }: { dossier: Dossier }) {
         <Fait libelle="NIU" valeur={dossier.niu} />
         <Fait
           libelle="Régime fiscal"
-          valeur={dossier.regime === "REEL" ? "Réel" : "Impôt libératoire"}
+          valeur={dossier.regime === "REEL" ? "Réel" : "Impôt général synthétique (IGS)"}
         />
-        <Fait libelle="Centre de rattachement" valeur={dossier.centre} />
+        <Fait libelle="Centre de rattachement" valeur={libelleCentre(dossier.centre)} />
         <Fait
           libelle="TVA"
           valeur={dossier.assujettie_tva ? "Assujettie" : "Non assujettie"}

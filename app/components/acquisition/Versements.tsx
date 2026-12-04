@@ -116,7 +116,7 @@ const SERVICES: { code: string; libelle: string }[] = [
   { code: "CREATION", libelle: "Création d'entreprise" },
   { code: "ADHESION", libelle: "Adhésion au centre" },
   { code: "PONCTUEL", libelle: "Prestation ponctuelle" },
-  { code: "DOMICILIATION", libelle: "Domiciliation" },
+  // 4 décembre 2026 : la domiciliation n'est plus proposée par le cabinet.
   { code: "FORMATION", libelle: "Formation" },
   { code: "AUTRE", libelle: "Autre demande" },
 ];

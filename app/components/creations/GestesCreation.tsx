@@ -147,6 +147,8 @@ export function RecevoirPiece({
   libelle,
   remplacer = false,
   horsListe = false,
+  nommee = false,
+  sansCanal = false,
 }: {
   reference: string;
   code: string;
@@ -155,6 +157,10 @@ export function RecevoirPiece({
   remplacer?: boolean;
   /** 18 octobre 2026 : une pièce que la liste n'a pas prévue, que le collaborateur nomme. */
   horsListe?: boolean;
+  /** 4 décembre 2026 : une pièce hors de la checklist mais au nom fixé par l'écran (la capture DGI). */
+  nommee?: boolean;
+  /** Le canal n'a pas de sens pour un document que le cabinet produit lui-même (une capture). */
+  sansCanal?: boolean;
 }) {
   const [etat, recevoir, enCours] = useActionAnnoncee(recevoirUnePiece, ETAT_ACTE_INITIAL);
   const [avecFichier, setAvecFichier] = useState(false);
@@ -163,6 +169,7 @@ export function RecevoirPiece({
     <form action={recevoir} style={{ display: "inline-flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
       <input type="hidden" name="reference" value={reference} />
       <input type="hidden" name="code" value={code} />
+      {nommee && <input type="hidden" name="libelle" value={libelle} />}
       {horsListe && (
         <input
           name="libelle"
@@ -187,14 +194,16 @@ export function RecevoirPiece({
       {/* ⚠️ D'où vient la pièce (14 octobre 2026) : six mois plus tard, devant un document
           illisible, on sait s'il faut le redemander à la cliente ou le chercher dans une
           conversation. Les deux canaux de la cliente ne se déclarent pas à sa place. */}
-      <label style={{ display: "inline-flex", alignItems: "center", gap: 4, font: "400 12px/1.4 var(--police-texte)" }}>
-        <span className="visuellement-cache">Reçue par</span>
-        <select name="canal" defaultValue="WHATSAPP" aria-label={`Canal de réception : ${libelle}`} style={{ font: "400 12px/1.4 var(--police-texte)" }}>
-          <option value="WHATSAPP">par WhatsApp</option>
-          <option value="GUICHET">au guichet</option>
-          <option value="COURRIEL">par courriel</option>
-        </select>
-      </label>
+      {!sansCanal && (
+        <label style={{ display: "inline-flex", alignItems: "center", gap: 4, font: "400 12px/1.4 var(--police-texte)" }}>
+          <span className="visuellement-cache">Reçue par</span>
+          <select name="canal" defaultValue="WHATSAPP" aria-label={`Canal de réception : ${libelle}`} style={{ font: "400 12px/1.4 var(--police-texte)" }}>
+            <option value="WHATSAPP">par WhatsApp</option>
+            <option value="GUICHET">au guichet</option>
+            <option value="COURRIEL">par courriel</option>
+          </select>
+        </label>
+      )}
       <button type="submit" className="bouton-discret" disabled={enCours}>
         {enCours ? "…" : avecFichier ? (remplacer ? "Remplacer le document" : "Joindre et marquer reçue") : "Marquer reçue"}
       </button>
@@ -273,7 +282,7 @@ export function Conversion({ reference }: { reference: string }) {
         Régime d&rsquo;entrée
         <select name="regime" required defaultValue="" style={champ}>
           <option value="" disabled>Choisir</option>
-          <option value="IGS">Impôt libératoire (IGS)</option>
+          <option value="IGS">Impôt général synthétique (IGS)</option>
           <option value="REEL">Réel</option>
         </select>
       </label>
@@ -285,7 +294,7 @@ export function Conversion({ reference }: { reference: string }) {
         Centre des impôts
         <select name="centre" required defaultValue="" style={champ}>
           <option value="" disabled>Choisir</option>
-          <option value="CDI">Centre divisionnaire des impôts (CDI)</option>
+          <option value="CDI">Centre de fiscalité locale et des particuliers (CFLP)</option>
           <option value="CIME">Centre des impôts des moyennes entreprises (CIME)</option>
           <option value="DGE">Direction des grandes entreprises (DGE)</option>
         </select>

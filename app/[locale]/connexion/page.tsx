@@ -231,7 +231,7 @@ function Ecran({ suite }: { suite: string }) {
                 dit donc « réglez, puis envoyez la quittance », et jamais
                 « payez ici ». Écrire l'inverse serait promettre sur la porte ce
                 qu'on ne tient pas à l'intérieur ;
-              · la formule : impôt libératoire, réel simplifié ou réel, ce sont
+              · la formule : impôt général synthétique (IGS), réel simplifié ou réel, ce sont
                 les trois régimes du catalogue de l'offre.
               ───────────────────────────────────────────────────────────── */}
           <div style={{ marginTop: 18 }}>

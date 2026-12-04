@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { APropos } from "@/app/components/aide/APropos";
 import { Panneau } from "@/app/components/Tableau";
 import { Chiffrage, EmissionProforma, PremierContact, Qualification, Reglement } from "@/app/components/acquisition/FicheDossier";
 import { SituationDesVersementsDuDossier } from "@/app/components/acquisition/Versements";
@@ -266,6 +267,20 @@ export default async function FicheDossierCommercial({
             titre="Chiffrage"
             aide={`Prix arrêté par la direction : ${prixArrete} FCFA. Il n'y a rien à calculer, et rien à qualifier.`}
           >
+            <APropos question="À quoi sert le chiffrage ?">
+              <p style={{ margin: "0 0 6px" }}>
+                Le chiffrage calcule, à partir des réponses du questionnaire de qualification, la fourchette de prix
+                juste pour <strong>ce</strong> client : nombre de salariés, volume de pièces, régime, services demandés.
+                Il évite deux erreurs : un prix trop bas qui fait travailler le cabinet à perte, et un prix trop haut
+                qui fait fuir le client.
+              </p>
+              <p style={{ margin: 0 }}>
+                Il prépare la proforma : le responsable arrête ensuite le prix final après l&rsquo;échange avec le
+                client. S&rsquo;il sort de la fourchette, il doit écrire pourquoi, pour que la direction puisse
+                relire les remises accordées. Quand la direction a fixé un prix unique pour le service, il n&rsquo;y
+                a rien à calculer : le prix arrêté s&rsquo;applique.
+              </p>
+            </APropos>
             <Chiffrage reference={reference} />
           </Panneau>
         )}
@@ -275,6 +290,20 @@ export default async function FicheDossierCommercial({
             titre="Chiffrage"
             aide="Un intervalle calculé sur les réponses enregistrées, jamais sur ce que l'écran enverrait."
           >
+            <APropos question="À quoi sert le chiffrage ?">
+              <p style={{ margin: "0 0 6px" }}>
+                Le chiffrage calcule, à partir des réponses du questionnaire de qualification, la fourchette de prix
+                juste pour <strong>ce</strong> client : nombre de salariés, volume de pièces, régime, services demandés.
+                Il évite deux erreurs : un prix trop bas qui fait travailler le cabinet à perte, et un prix trop haut
+                qui fait fuir le client.
+              </p>
+              <p style={{ margin: 0 }}>
+                Il prépare la proforma : le responsable arrête ensuite le prix final après l&rsquo;échange avec le
+                client. S&rsquo;il sort de la fourchette, il doit écrire pourquoi, pour que la direction puisse
+                relire les remises accordées. Quand la direction a fixé un prix unique pour le service, il n&rsquo;y
+                a rien à calculer : le prix arrêté s&rsquo;applique.
+              </p>
+            </APropos>
             {qualification.complete ? (
               <Chiffrage reference={reference} />
             ) : (
