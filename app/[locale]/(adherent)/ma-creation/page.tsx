@@ -189,10 +189,12 @@ function UneCreation({
           {creation.pieces
             .filter((p) => p.code === "CAPTURE_DGI" && p.document)
             .map((p) => (
-              <p key={p.code} className="creation__progression">
+              // Un <div> et non un <p> : le composant du document contient lui-même un bloc, et un bloc
+              // dans un paragraphe faisait échouer l'hydratation (erreur React 418, rejeu du 5 décembre 2026).
+              <div key={p.code} className="creation__progression">
                 Le justificatif de la DGI (capture du site affichant votre NIU et votre RCCM) :{" "}
                 <DocumentDeLaPiece champs={{ reference: creation.reference, code: p.code }} libelle={p.libelle} lire={lireMonDocument} />
-              </p>
+              </div>
             ))}
         </div>
       )}
