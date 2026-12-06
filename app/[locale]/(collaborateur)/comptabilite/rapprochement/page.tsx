@@ -5,15 +5,18 @@ import { Cellule, EnteteTableau, EtatErreur, EtatVide, LigneTableau, Panneau, ty
 import { ImporterUnReleve } from "@/app/components/comptabilite/GestesRapprochement";
 import { EcranReserve } from "@/app/components/coquille/EcranReserve";
 import { EnteteTravail } from "@/app/components/coquille/EnteteTravail";
+import { DossierDeLaPage } from "@/app/components/coquille/DossierDeLaPage";
 import { detient } from "@/app/lib/acces";
 import { ErreurApi } from "@/app/lib/api";
 import { lireJournaux } from "@/app/lib/comptabilite";
 import { dateCourte, TIRET } from "@/app/lib/formats";
 import { lireDossiers } from "@/app/lib/portefeuille";
+import { lireLaFicheDsf } from "@/app/lib/fiche-dsf";
 import { lireProfilsDeReleve, lireRapprochements, type ResumeDeRapprochement } from "@/app/lib/rapprochement";
 import { exigerAcces } from "@/app/lib/session";
 import { Link } from "@/i18n/navigation";
 import { moisPrecedentADouala } from "@/app/lib/heure-douala";
+import { Paginer } from "@/app/components/Paginer";
 
 export const metadata: Metadata = { title: "Rapprochement bancaire · Plateforme CGA" };
 export const dynamic = "force-dynamic";
@@ -94,21 +97,42 @@ export default async function Rapprochements({ searchParams }: { searchParams: P
   } catch (cause) {
     erreur = cause instanceof ErreurApi ? cause.message : `Appel impossible : ${String(cause)}`;
   }
-  const peutImporter = detient(acces, "SAISIR_ECRITURE");
+  // Compte rendu du 6 décembre 2026 (point 6) : une entreprise sans compte bancaire n'a
+  // rien à rapprocher. Une fiche illisible laisse l'écran tel qu'il était.
+  const sansBanque = await lireLaFicheDsf(niu)
+    .then((v) => v.fiche.sans_compte_bancaire === true)
+    .catch(() => false);
+  const peutImporter = detient(acces, "SAISIR_ECRITURE") && !sansBanque;
   const [journaux, profils] = peutImporter ? await Promise.all([lireJournaux(), lireProfilsDeReleve()]) : [[], []];
   const periode = moisPrecedent();
 
   return (
     <>
       <EnteteTravail miettes={miettes} />
+      <DossierDeLaPage niu={niu} />
       <div className="page-travail">
-        <div className="page-travail__titre">
+        <div className="page-travail__titre page-travail__titre--avec-action">
+          <div>
           <h1>Rapprochement bancaire</h1>
           <p>
             {courant.denomination} · NIU {niu}
             {dossiers.length > 1 && " · changez de dossier dans la barre latérale"}
           </p>
+          </div>
+          {peutImporter && (
+            <a href="#importer" className="action-principale">
+              + Importer un relevé
+            </a>
+          )}
         </div>
+
+        {sansBanque && (
+          <div className="avertissement-ecran" role="status">
+            <strong style={{ display: "inline", fontWeight: 600 }}>Pas de rapprochement pour ce dossier.</strong>{" "}
+            La fiche signalétique indique que l&rsquo;entreprise n&rsquo;a pas de compte bancaire : il n&rsquo;y a aucun relevé à
+            importer, et la clôture du mois n&rsquo;attend aucun rapprochement.
+          </div>
+        )}
 
         <Panneau titre="Relevés importés" aide="Les plus récents d'abord ; ce qui reste à traiter et l'écart, en un coup d'œil">
           {erreur ? (
@@ -118,7 +142,7 @@ export default async function Rapprochements({ searchParams }: { searchParams: P
           ) : (
             <>
               <EnteteTableau colonnes={COLONNES} />
-              {resumes.map((r, rang) => (
+              <Paginer>{resumes.map((r, rang) => (
                 <LigneTableau key={r.identifiant} colonnes={COLONNES} ton={rang % 2 ? "alterne" : "normal"}>
                   <Cellule gras>
                     <Link href={`/comptabilite/rapprochement/${r.identifiant}?dossier=${niu}`}>
@@ -136,13 +160,13 @@ export default async function Rapprochements({ searchParams }: { searchParams: P
                     {r.statut === "ABANDONNE" ? TIRET : <Montant valeur={r.ecart_inexplique} />}
                   </Cellule>
                 </LigneTableau>
-              ))}
+              ))}</Paginer>
             </>
           )}
         </Panneau>
 
         {peutImporter && (
-          <Panneau titre="Importer un relevé" aide="Formats déclarés au référentiel ; les soldes recopiés contrôlent que le fichier est complet">
+          <Panneau id="importer" titre="Importer un relevé" aide="Formats déclarés au référentiel ; les soldes recopiés contrôlent que le fichier est complet">
             <ImporterUnReleve
               dossier={niu}
               journaux={journaux.filter((j) => j.nature === "BANQUE")}

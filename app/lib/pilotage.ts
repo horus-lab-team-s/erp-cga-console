@@ -294,3 +294,51 @@ export async function lireLeRapportMensuel(identifiant: string): Promise<Rapport
     authentifie: true,
   });
 }
+
+/** CGI 2026, art. 118 et 119 : ce que la loi impose au Centre lui-même (10 novembre 2026). */
+export type Fourchette = { minimum: string; maximum: string };
+export type Professionnel = { nom: string; inscription: string };
+export type ConformiteDuCentre = {
+  a_la_date: string;
+  adherents_actifs: number;
+  seuil_adherents_actifs: number;
+  seuil_atteint: boolean;
+  manque_pour_le_seuil: number;
+  professionnels_requis: number;
+  conseils_fiscaux: Professionnel[];
+  experts_comptables: Professionnel[];
+  professionnels_conformes: boolean;
+  droits_d_adhesion: Fourchette;
+  cotisation_igs: Fourchette;
+  cotisation_reel: Fourchette;
+  a_faire: string[];
+  source: string;
+};
+
+export async function lireLaConformiteDuCentre(): Promise<ConformiteDuCentre> {
+  return appeler<ConformiteDuCentre>("/pilotage/conformite-du-centre", { authentifie: true });
+}
+
+/** Compte rendu de réunion du 6 décembre 2026 (point 8) : les nouveaux clients des six
+ *  derniers mois, par secteur d'activité. */
+export type ClientDuBilan = {
+  niu: string;
+  denomination: string;
+  forme_juridique: string;
+  activite: string | null;
+  regime: string | null;
+  ville: string | null;
+  entree_le: string;
+};
+export type BilanSemestriel = {
+  du: string;
+  au: string;
+  total: number;
+  secteurs: { secteur: string; nombre: number; clients: ClientDuBilan[] }[];
+  source_des_secteurs: string;
+};
+
+export function lireLeBilanSemestriel(au?: string): Promise<BilanSemestriel> {
+  const requete = au ? `?au=${encodeURIComponent(au)}` : "";
+  return appeler<BilanSemestriel>(`/pilotage/bilan-semestriel${requete}`, { authentifie: true });
+}
