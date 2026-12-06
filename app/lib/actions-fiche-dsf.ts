@@ -59,6 +59,7 @@ export async function enregistrerLaFicheDsf(_precedent: EtatActe, donnees: FormD
     ...Object.fromEntries(CHAMPS_R1.map(([nom]) => [nom, texte(donnees, nom)])),
     professionnel_des_etats: texte(donnees, "professionnel_des_etats"),
     etats_approuves_en_ag: ag === null ? null : ag === "oui",
+    sans_compte_bancaire: donnees.get("sans_compte_bancaire") === "oui",
     etablissements_au_cameroun: entier(donnees, "etablissements_au_cameroun"),
     etablissements_hors_cameroun: entier(donnees, "etablissements_hors_cameroun"),
     premiere_annee_au_cameroun: entier(donnees, "premiere_annee_au_cameroun"),

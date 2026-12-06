@@ -11,6 +11,7 @@ import { ErreurApi } from "@/app/lib/api";
 import { lireJournaux } from "@/app/lib/comptabilite";
 import { dateCourte, TIRET } from "@/app/lib/formats";
 import { lireDossiers } from "@/app/lib/portefeuille";
+import { lireLaFicheDsf } from "@/app/lib/fiche-dsf";
 import { lireProfilsDeReleve, lireRapprochements, type ResumeDeRapprochement } from "@/app/lib/rapprochement";
 import { exigerAcces } from "@/app/lib/session";
 import { Link } from "@/i18n/navigation";
@@ -96,7 +97,12 @@ export default async function Rapprochements({ searchParams }: { searchParams: P
   } catch (cause) {
     erreur = cause instanceof ErreurApi ? cause.message : `Appel impossible : ${String(cause)}`;
   }
-  const peutImporter = detient(acces, "SAISIR_ECRITURE");
+  // Compte rendu du 6 décembre 2026 (point 6) : une entreprise sans compte bancaire n'a
+  // rien à rapprocher. Une fiche illisible laisse l'écran tel qu'il était.
+  const sansBanque = await lireLaFicheDsf(niu)
+    .then((v) => v.fiche.sans_compte_bancaire === true)
+    .catch(() => false);
+  const peutImporter = detient(acces, "SAISIR_ECRITURE") && !sansBanque;
   const [journaux, profils] = peutImporter ? await Promise.all([lireJournaux(), lireProfilsDeReleve()]) : [[], []];
   const periode = moisPrecedent();
 
@@ -119,6 +125,14 @@ export default async function Rapprochements({ searchParams }: { searchParams: P
             </a>
           )}
         </div>
+
+        {sansBanque && (
+          <div className="avertissement-ecran" role="status">
+            <strong style={{ display: "inline", fontWeight: 600 }}>Pas de rapprochement pour ce dossier.</strong>{" "}
+            La fiche signalétique indique que l&rsquo;entreprise n&rsquo;a pas de compte bancaire : il n&rsquo;y a aucun relevé à
+            importer, et la clôture du mois n&rsquo;attend aucun rapprochement.
+          </div>
+        )}
 
         <Panneau titre="Relevés importés" aide="Les plus récents d'abord ; ce qui reste à traiter et l'écart, en un coup d'œil">
           {erreur ? (

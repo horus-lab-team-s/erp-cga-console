@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { APropos } from "@/app/components/aide/APropos";
 import {
   Cellule,
   EnteteTableau,
@@ -148,6 +149,26 @@ export default async function Referentiel() {
             })}
           </p>
         </div>
+
+        {/* Compte rendu de réunion du 6 décembre 2026 (point 10) : ni le public de cet écran ni sa
+            finalité n'étaient lisibles. */}
+        <APropos question="À quoi sert cet écran, et pour qui ?">
+          <p style={{ margin: "0 0 6px" }}>
+            Cet écran rassemble les règles fiscales et sociales que la plateforme applique dans tous ses calculs :
+            taux de TVA et d&rsquo;IGS, cotisations CNPS, Crédit foncier, format du NIU, seuils des régimes,
+            échéances. Chaque règle porte sa source (Code général des impôts, loi de finances, circulaire) et la
+            date depuis laquelle elle s&rsquo;applique.
+          </p>
+          <p style={{ margin: "0 0 6px" }}>
+            <strong>Le fiscaliste</strong> en est le responsable : il vérifie chaque valeur et la valide, ou la
+            corrige, quand une loi de finances change. Tant qu&rsquo;une règle n&rsquo;est pas validée, les
+            chiffres qui en dépendent sont signalés comme non opposables.
+          </p>
+          <p style={{ margin: 0 }}>
+            <strong>Les comptables et la direction</strong> le consultent en lecture, pour répondre à la question
+            « sur quoi repose ce chiffre ? ». <strong>Les clients</strong> ne le voient pas.
+          </p>
+        </APropos>
 
         {!validation.opposable && (
           <div className="avertissement-ecran" role="alert">

@@ -18,7 +18,9 @@ import { dateCourte, montantFcfa, TIRET } from "@/app/lib/formats";
 import { aujourdhui } from "@/app/lib/portefeuille";
 import { exigerAcces } from "@/app/lib/session";
 import {
+  libelleEtatSouscription,
   lireAActiver,
+  lireToutesLesSouscriptions,
   lireRelancesDAbonnement,
   lireServicesASuspendre,
   type RappelEcheance,
@@ -70,6 +72,15 @@ const A_OUVRIR: Colonne[] = [
   { cle: "geste", libelle: "", largeur: "minmax(0, 1.8fr)" },
 ];
 
+const TOUTES: Colonne[] = [
+  { cle: "recue", libelle: "Reçue le", largeur: "104px" },
+  { cle: "demandeur", libelle: "Demandeur", largeur: "minmax(0, 1.3fr)" },
+  { cle: "entreprise", libelle: "Entreprise déclarée", largeur: "minmax(0, 1.4fr)" },
+  { cle: "service", libelle: "Service", largeur: "minmax(0, 1fr)" },
+  { cle: "montant", libelle: "Montant", largeur: "120px", aDroite: true },
+  { cle: "etat", libelle: "État", largeur: "minmax(0, 1.1fr)" },
+];
+
 const RELANCES: Colonne[] = [
   { cle: "courriel", libelle: "Adhérent", largeur: "minmax(0, 1.6fr)" },
   { cle: "niu", libelle: "NIU", largeur: "150px" },
@@ -111,8 +122,12 @@ export default async function Souscriptions() {
     );
   }
   const jour = aujourdhui();
-  const [aOuvrir, relances, suspensions] = await Promise.all([
-    administre || pilote ? lirePanneau(lireAActiver) : null,
+  // Compte rendu du 6 décembre 2026 (point 1) : la direction valide elle aussi, après
+  // vérification de l'identité, et voit toutes les souscriptions, quel que soit leur état.
+  const valide = administre || pilote;
+  const [aOuvrir, toutes, relances, suspensions] = await Promise.all([
+    valide ? lirePanneau(lireAActiver) : null,
+    valide ? lirePanneau(lireToutesLesSouscriptions) : null,
     relance ? lirePanneau(() => lireRelancesDAbonnement(jour)) : null,
     pilote ? lirePanneau(() => lireServicesASuspendre(jour)) : null,
   ]);
@@ -143,7 +158,7 @@ export default async function Souscriptions() {
           <Panneau
             titre="Payées, accès à ouvrir"
             aide={
-              administre
+              valide
                 ? "Vérifiez l'identité du payeur (RCCM, pièce d'identité du représentant, contact connu du cabinet), décrivez la vérification, puis ouvrez l'accès."
                 : "L'ouverture de l'accès est un geste de l'administration des comptes."
             }
@@ -156,7 +171,27 @@ export default async function Souscriptions() {
               <>
                 <EnteteTableau colonnes={A_OUVRIR} />
                 {aOuvrir.valeur.map((s, rang) => (
-                  <LigneAOuvrir key={s.reference} s={s} rang={rang} administre={administre} />
+                  <LigneAOuvrir key={s.reference} s={s} rang={rang} administre={valide} />
+                ))}
+              </>
+            )}
+          </Panneau>
+        )}
+
+        {toutes && (
+          <Panneau
+            titre="Toutes les souscriptions reçues en ligne"
+            aide="Chaque demande arrive ici dès son envoi, payée ou non, et y reste une fois validée. Les demandes de création d'entreprise se suivent dans « Acquisition »."
+          >
+            {"echec" in toutes ? (
+              <EtatErreur titre="La liste ne se lit pas" detail={toutes.echec} />
+            ) : toutes.valeur.length === 0 ? (
+              <EtatVide titre="Aucune souscription reçue en ligne" />
+            ) : (
+              <>
+                <EnteteTableau colonnes={TOUTES} />
+                {toutes.valeur.map((s, rang) => (
+                  <LigneToutes key={s.reference} s={s} rang={rang} />
                 ))}
               </>
             )}
@@ -228,9 +263,28 @@ function LigneAOuvrir({ s, rang, administre }: { s: Souscription; rang: number; 
         {administre ? (
           <ActiverSouscription reference={s.reference} courriel={s.prospect.courriel} niu={s.niu} />
         ) : (
-          <span style={{ font: "400 12px/1.5 var(--police-texte)", color: "var(--ink-500)" }}>À ouvrir par l&rsquo;administration</span>
+          <span style={{ font: "400 12px/1.5 var(--police-texte)", color: "var(--ink-500)" }}>À valider par la direction ou l&rsquo;administration</span>
         )}
       </span>
+    </LigneTableau>
+  );
+}
+
+function LigneToutes({ s, rang }: { s: Souscription; rang: number }) {
+  const aValider = s.etat === "PAYEE" && s.ouvre_un_acces;
+  return (
+    <LigneTableau colonnes={TOUTES} ton={aValider ? "alerte" : rang % 2 ? "alterne" : "normal"} hauteur="auto">
+      <Cellule tabulaire couleur="var(--ink-500)">{dateCourte(jourDuFait(s.engagee_le))}</Cellule>
+      <Cellule gras titre={`${s.prospect.courriel} · ${s.prospect.telephone}`}>
+        {s.prospect.prenom} {s.prospect.nom}
+      </Cellule>
+      <Cellule titre={s.niu ?? ""}>
+        {s.prospect.denomination ?? "non déclarée"}
+        {s.niu ? ` · ${s.niu}` : ""}
+      </Cellule>
+      <Cellule>{s.libelle}</Cellule>
+      <Cellule aDroite tabulaire>{montantFcfa(s.montant)}</Cellule>
+      <Cellule gras={aValider}>{libelleEtatSouscription(s)}</Cellule>
     </LigneTableau>
   );
 }

@@ -24,6 +24,8 @@ export type FicheSignaletique = {
   etats_approuves_en_ag: boolean | null;
   banque: string | null;
   numero_de_compte: string | null;
+  /** Compte rendu du 6 décembre 2026 (point 6) : l'entreprise n'a pas de compte bancaire. */
+  sans_compte_bancaire?: boolean;
   pays_du_siege: string;
   etablissements_au_cameroun: number | null;
   etablissements_hors_cameroun: number | null;

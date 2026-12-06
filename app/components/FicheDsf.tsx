@@ -124,6 +124,11 @@ function Formulaire({ dossier, fiche, cote }: { dossier: string; fiche: FicheSig
             <input name="professionnel_des_etats" defaultValue={fiche.professionnel_des_etats ?? ""} maxLength={300} />
             <small>Le cabinet le renseigne s&rsquo;il tient votre comptabilité</small>
           </label>
+          <label className="fiche-dsf__case">
+            <input type="checkbox" name="sans_compte_bancaire" value="oui" defaultChecked={fiche.sans_compte_bancaire ?? false} />
+            L&rsquo;entreprise n&rsquo;a pas de compte bancaire
+            <small>Dans ce cas, laissez la banque et le numéro de compte vides : ils ne sont pas demandés.</small>
+          </label>
           <label>
             États approuvés en assemblée générale
             <select name="etats_approuves_en_ag" defaultValue={fiche.etats_approuves_en_ag === null ? "" : fiche.etats_approuves_en_ag ? "oui" : "non"}>
@@ -239,7 +244,14 @@ function Formulaire({ dossier, fiche, cote }: { dossier: string; fiche: FicheSig
 
 function Resume({ fiche }: { fiche: FicheSignaletique }) {
   const faits: [string, string | null][] = [
-    ...CHAMPS_R1.map(([nom, libelle]) => [libelle, fiche[nom] as string | null] as [string, string | null]),
+    ...CHAMPS_R1.map(([nom, libelle]) =>
+      [
+        libelle,
+        fiche.sans_compte_bancaire && (nom === "banque" || nom === "numero_de_compte")
+          ? "Pas de compte bancaire"
+          : (fiche[nom] as string | null),
+      ] as [string, string | null],
+    ),
     ["Contrôle", fiche.controle ? LIBELLES_CONTROLE[fiche.controle] : null],
     [
       "Activités",

@@ -249,6 +249,30 @@ export function lireAActiver(): Promise<Souscription[]> {
   return appeler<Souscription[]>("/souscription/a-activer", { authentifie: true });
 }
 
+/** Toutes les souscriptions reçues en ligne, quel que soit leur état, la plus récente
+ *  d'abord : direction et administration (compte rendu de réunion du 6 décembre 2026). */
+export function lireToutesLesSouscriptions(): Promise<Souscription[]> {
+  return appeler<Souscription[]>("/souscription/toutes", { authentifie: true });
+}
+
+/** Ce que l'état d'une souscription veut dire pour le cabinet, en une expression. */
+export function libelleEtatSouscription(s: Pick<Souscription, "etat" | "ouvre_un_acces">): string {
+  switch (s.etat) {
+    case "EN_ATTENTE_PAIEMENT":
+      return "En attente de paiement";
+    case "PAYEE":
+      return s.ouvre_un_acces ? "Payée · à valider" : "Payée";
+    case "ACTIVEE":
+      return "Validée · accès ouvert";
+    case "ABANDONNEE":
+      return "Abandonnée (paiement refusé ou perdu)";
+    case "RESILIEE":
+      return "Résiliée";
+    default:
+      return s.etat;
+  }
+}
+
 /** Les relances d'impayé du jour : chargé de clientèle. */
 export function lireRelancesDAbonnement(jour: string): Promise<RappelEcheance[]> {
   return appeler<RappelEcheance[]>(`/souscription/relances?a_la_date=${encodeURIComponent(jour)}`, {
