@@ -318,3 +318,27 @@ export type ConformiteDuCentre = {
 export async function lireLaConformiteDuCentre(): Promise<ConformiteDuCentre> {
   return appeler<ConformiteDuCentre>("/pilotage/conformite-du-centre", { authentifie: true });
 }
+
+/** Compte rendu de réunion du 6 décembre 2026 (point 8) : les nouveaux clients des six
+ *  derniers mois, par secteur d'activité. */
+export type ClientDuBilan = {
+  niu: string;
+  denomination: string;
+  forme_juridique: string;
+  activite: string | null;
+  regime: string | null;
+  ville: string | null;
+  entree_le: string;
+};
+export type BilanSemestriel = {
+  du: string;
+  au: string;
+  total: number;
+  secteurs: { secteur: string; nombre: number; clients: ClientDuBilan[] }[];
+  source_des_secteurs: string;
+};
+
+export function lireLeBilanSemestriel(au?: string): Promise<BilanSemestriel> {
+  const requete = au ? `?au=${encodeURIComponent(au)}` : "";
+  return appeler<BilanSemestriel>(`/pilotage/bilan-semestriel${requete}`, { authentifie: true });
+}

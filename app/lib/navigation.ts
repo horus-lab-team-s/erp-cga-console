@@ -318,6 +318,8 @@ export const NAVIGATION: EntreeNav[] = [
       { libelle: "Charge et production", href: "/pilotage/charge" },
       // Pas 106 : la qualité et le rapport mensuel archivé.
       { libelle: "Rapport mensuel", href: "/pilotage/rapports" },
+      // 6 décembre 2026 (compte rendu, point 8) : les nouveaux clients du semestre, par secteur.
+      { libelle: "Bilan semestriel", href: "/pilotage/bilan-semestriel" },
     ],
   },
 ];
